@@ -53,7 +53,7 @@ local CFG = {
     lead = 0.04,           -- 提前量系数（×目标速度），0 = 不预判
     originJitter = 2,      -- 起点在目标头周围随机偏移（格），0 = 正好在头上
     hitJitter = 0.05,      -- 命中点的抖动（格），越小越准
-    positionSpoof = "hybrid", -- hybrid=复制根+挪身体一帧（自己看不见，服务端认）/ reproot=只改复制根 / body=旧版 / none=只改包
+    positionSpoof = "reproot", -- reproot=只改物理复制根（身体一步不动）/ hybrid=复制根+挪身体一帧 / body=真挪 / none=只改包
     repRootHold = 0.12,    -- 复制根挂多久再摘（秒）
     desync = true,         -- 兼容旧配置：false = 等价于 positionSpoof="none"
     desyncRadius = 5,      -- 挪过去的半径（格）
@@ -582,10 +582,10 @@ local function spoofPosition(part, holdSeconds)
         return nil
     end
     STATS.spoofs = STATS.spoofs + 1
-    spoofToken = spoofToken + 1
-    local mine = spoofToken
+    bodyToken = bodyToken + 1
+    local mine = bodyToken
     task.delay(hold, function()
-        if mine ~= spoofToken then return end
+        if mine ~= bodyToken then return end
         pcall(function()
             if root.Parent ~= nil then
                 setRepRoot(root, nil)
