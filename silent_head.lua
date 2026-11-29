@@ -49,6 +49,7 @@ local CFG = {
     maxDist = math.huge,   -- 和目标的最大距离（格）：无限 = 地图另一头也锁
     visibleOnly = false,   -- 起点就在目标旁边，隔墙也能过；想只打看得见的就改 true
     teamCheck = true,
+    allowAiming = false,   -- 是否也改 StartAiming（刀重击/近战）；默认关，免得近战暴毙
     lead = 0.04,           -- 提前量系数（×目标速度），0 = 不预判
     originJitter = 2,      -- 起点在目标头周围随机偏移（格），0 = 正好在头上
     hitJitter = 0.05,      -- 命中点的抖动（格），越小越准
@@ -58,6 +59,7 @@ local CFG = {
     desyncRadius = 5,      -- 挪过去的半径（格）
     desyncHold = 0.05,     -- 挪过去停多久再还原（秒）
     desyncMaxDist = 300,   -- 超过这个距离不伪造位置
+    minRange = 15,         -- 比这更近的目标直接忽略：贴身挥拳/砍人是近战，改了会被服务端收拾
     nearRange = 120,       -- 这个距离内算「近」：有近目标就只打近的，远的当备胎
     farDist = 120,         -- 超过这个距离算「远」，复制根/身体停留时间换用 farHold
     farHold = 0.14,        -- 远距离那次伪造挂多久（近解远松，服务端才有时间认）
@@ -186,7 +188,10 @@ pcall(function()
     end
 end)
 
-local SHOOT_ACTIONS = { StartShooting = true, StartAiming = true }
+local SHOOT_ACTIONS = { StartShooting = true }
+-- 近战/刀重击走 StartAiming：改了容易和服务端的近战判定打架（挥拳莫名暴毙就是这一类），
+-- 想要再打开：A.cfg.allowAiming = true
+
 
 local function isShootAction(action)
     if STATS ~= nil then
@@ -205,6 +210,9 @@ local function isShootAction(action)
     if not ok or type(name) ~= "string" then
         -- 枚举在、但这个名字不认识（投掷/换弹/新动作）：一律放行，别乱改
         return false
+    end
+    if name == "StartAiming" and CFG.allowAiming then
+        return true
     end
     return SHOOT_ACTIONS[name] == true
 end
@@ -423,7 +431,7 @@ local function pickTarget()
         if not stale and head ~= nil and head.Parent ~= nil and hum ~= nil and hum.Health > 0
             and not isAlly(p) then
             local studs = (head.Position - myPos).Magnitude
-            if studs <= CFG.maxDist then
+            if studs <= CFG.maxDist and studs >= CFG.minRange then
                 local sp, onScreen = cam:WorldToViewportPoint(head.Position)
                 if onScreen and sp.Z > 0 then
                     local d = (Vector2.new(sp.X, sp.Y) - center).Magnitude
