@@ -1,5 +1,12 @@
 # Rivals Hub
 
+> **当前主力：OREO（Kicia 精简版）** → 见 [OREO.md](OREO.md)
+>
+> ```lua
+> loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/robert80322-sys/rivals-hub@main/oreo_v11.lua"))()
+> ```
+> 只留 Aimbot / Silent Aim / Fire Assist / ESP / Weapon Visuals 五个模块，原版 UI，带 8 槽位云端参数。
+
 Roblox **Rivals** 的客户端脚本，面向**手机执行器**（Delta / Codex / Fluxus / Hydrogen）。
 单文件、无外部依赖、不需要 key。
 
